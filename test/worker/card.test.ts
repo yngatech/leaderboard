@@ -26,9 +26,12 @@ test("WebP avatars stay in the SVG but reserve no space in the PNG", async (t) =
   const webp = await setup(t, { avatar });
   const svg = await webp.mf.dispatchFetch(`${url}.svg`);
   assert.match(await svg.text(), /data:image\/webp;base64,/);
-  const missing = await setup(t);
   const png = await webp.mf.dispatchFetch(`${url}.png`);
-  const fallback = await missing.mf.dispatchFetch(`${url}.png`);
   assert.equal(png.status, 200);
-  assert.deepEqual(await png.arrayBuffer(), await fallback.arrayBuffer());
+  const bytes = await png.arrayBuffer();
+
+  const missing = await setup(t);
+  const fallback = await missing.mf.dispatchFetch(`${url}.png`);
+  assert.equal(fallback.status, 200);
+  assert.deepEqual(bytes, await fallback.arrayBuffer());
 });
