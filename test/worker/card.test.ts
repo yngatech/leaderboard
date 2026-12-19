@@ -17,3 +17,18 @@ test("profile previews and README cards keep separate image formats", async (t) 
   assert.equal(again.headers.get("X-Board-Cache"), "HIT");
   assert.deepEqual(Buffer.from(await again.arrayBuffer()), bytes);
 });
+
+test("WebP avatars stay in the SVG but reserve no space in the PNG", async (t) => {
+  const avatar = new Response(Buffer.from("UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA", "base64"), {
+    headers: { "Content-Type": "image/webp" },
+  });
+  const url = `https://board.test/u/${PEOPLE[0].accounts[0]}`;
+  const webp = await setup(t, { avatar });
+  const svg = await webp.mf.dispatchFetch(`${url}.svg`);
+  assert.match(await svg.text(), /data:image\/webp;base64,/);
+  const missing = await setup(t);
+  const png = await webp.mf.dispatchFetch(`${url}.png`);
+  const fallback = await missing.mf.dispatchFetch(`${url}.png`);
+  assert.equal(png.status, 200);
+  assert.deepEqual(await png.arrayBuffer(), await fallback.arrayBuffer());
+});

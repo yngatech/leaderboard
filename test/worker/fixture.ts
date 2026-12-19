@@ -101,6 +101,7 @@ export async function setup(
     discordUserIds?: string;
     localPreview?: boolean;
     history?: number;
+    avatar?: Response;
     workerPreview?: boolean;
   } = {},
 ) {
@@ -219,7 +220,7 @@ export async function setup(
       if (url.href === "https://api.github.com/graphql") {
         return graphqlResponse(request);
       }
-      if (url.pathname.endsWith(".png")) return new Response(null, { status: 404 });
+      if (url.pathname.endsWith(".png")) return options.avatar?.clone() ?? new Response(null, { status: 404 });
       return contributionsResponse(url);
     },
   }));

@@ -1392,7 +1392,7 @@ async function avatarDataUri(login: string, ctx: ExecutionContext): Promise<stri
 
   try {
     const response = await fetch(`https://github.com/${login}.png?size=${AVATAR_PIXELS}`, {
-      headers: { Accept: "image/*" },
+      headers: { Accept: "image/png, image/jpeg, image/gif" },
     });
     if (!response.ok) return null;
 
@@ -1467,7 +1467,9 @@ async function handleUserCard(login: string, format: string, env: Env, ctx: Exec
     });
   }
 
-  const avatar = await avatarDataUri(login, ctx);
+  const source = await avatarDataUri(login, ctx);
+  // resvg skips WebP images, so use the layout without an avatar in that case.
+  const avatar = format === "png" && source?.startsWith("data:image/webp;") ? null : source;
   const career = data.users.find((other) => other.login === login);
   const user = board.find((other) => other.login === login);
 
