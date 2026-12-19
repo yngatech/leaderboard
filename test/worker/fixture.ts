@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { generateKeyPairSync } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { setTimeout } from "node:timers/promises";
 import type { TestContext } from "node:test";
@@ -101,6 +101,7 @@ export async function setup(
     discordUserIds?: string;
     localPreview?: boolean;
     history?: number;
+    avatar?: Response;
     workerPreview?: boolean;
   } = {},
 ) {
@@ -180,6 +181,9 @@ export async function setup(
     modulesRoot: buildRoot,
     modules: [
       { type: "ESModule", path: `${buildRoot}alarm-test.js`, contents: driver },
+      ...(await readdir(`${buildRoot}assets`)).filter((file) => file.endsWith(".wasm")).map((file) => ({
+        type: "CompiledWasm" as const, path: `${buildRoot}assets/${file}`,
+      })),
       {
         type: "ESModule", path: `${buildRoot}index.js`,
         contents: options.localPreview ? localPreviewBundle : options.workerPreview ? workerPreviewBundle : bundle,
@@ -216,6 +220,7 @@ export async function setup(
       if (url.href === "https://api.github.com/graphql") {
         return graphqlResponse(request);
       }
+      if (url.pathname.endsWith(".png")) return options.avatar?.clone() ?? new Response(null, { status: 404 });
       return contributionsResponse(url);
     },
   }));

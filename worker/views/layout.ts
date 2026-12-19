@@ -33,6 +33,7 @@ export interface PageOptions {
   /** Suffix after "git board — " in the tab title. */
   title: string;
   description: string;
+  profile?: { url: string; imageUrl: string };
   /** Which view the header nav describes; null renders no nav at all. */
   nav: { kind: "year" | "achievements"; year: number } | { kind: "all" } | { kind: "user" } | null;
   /** ISO timestamp the data was generated, shown as footer freshness metadata. */
@@ -273,6 +274,14 @@ export function pageHtml(options: PageOptions): string {
     <meta name="color-scheme" content="dark">
     <title>git board — ${options.title}</title>
     <meta name="description" content="${options.description}">
+    ${options.profile
+      ? html`<meta property="og:site_name" content="ynga git board">
+        <meta property="og:type" content="profile">
+        <meta property="og:title" content="@${options.title}">
+        <meta property="og:url" content="${options.profile.url}">
+        <meta name="twitter:card" content="summary_large_image">
+        <meta property="og:image" content="${options.profile.imageUrl}">`
+      : null}
     ${options.alternate
       ? html`<link rel="alternate" type="application/json" href="${options.alternate}">`
       : null}

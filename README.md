@@ -23,6 +23,7 @@ and link each heatmap day to its breakdown.
 | `/all` | All-time: one year-strip per account, ranked by career total |
 | `/achievements` | Contribution milestones, record improvements and anniversaries; optional `?year=&person=` filters |
 | `/u/{login}` | One account across every year; `?day=YYYY-MM-DD` selects day detail |
+| `/u/{login}.png` | PNG of the README card for profile link previews |
 | `/u/{login}.svg` | That account's year as a card, for a profile README |
 | `/u/{login}/year.svg` | Badge: that account's contributions this year |
 | `/u/{login}/all.svg` | Badge: that account's contributions all time |

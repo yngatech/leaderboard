@@ -833,6 +833,10 @@ export function userPageHtml(options: UserPageOptions): string {
     chrome,
     title: user.login,
     description: `${user.login} on the ynga.tech GitHub contribution leaderboard.`,
+    profile: {
+      url: `${SITE}/u/${user.login}${options.day ? `?day=${options.day}` : ""}`,
+      imageUrl: `${SITE}/u/${user.login}.png`,
+    },
     nav: { kind: "user" },
     alternate: `/api/users/${user.login}`,
     generatedAt: options.generatedAt,

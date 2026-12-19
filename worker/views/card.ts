@@ -436,7 +436,7 @@ function document({ width, height, alt, fonts, body }: Document): string {
       .month { fill: ${FAINT}; font-size: 9px; }
       .total {
         fill: ${INK};
-        font-family: ${DISPLAY_STACK};
+        font-family: ${fonts ? DISPLAY_STACK : `'Bricolage Grotesque 96pt ExtraBold', ${DISPLAY_STACK}`};
         font-size: 30px;
         font-weight: 800;
         letter-spacing: -0.03em;

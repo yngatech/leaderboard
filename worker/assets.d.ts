@@ -23,3 +23,10 @@ declare const __DEV__: boolean;
 declare const __IS_PREVIEW_BUILD__: boolean;
 declare const __LOCAL_DEVELOPMENT__: boolean;
 declare const __BOARD_ALARMS_ENABLED__: boolean;
+
+declare module "*.wasm" {
+  const wasm: WebAssembly.Module;
+  export default wasm;
+}
+
+declare const __CARD_FONTS__: string[];
