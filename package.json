@@ -28,6 +28,7 @@
     "tailwindcss": "^4.3.3",
     "typescript": "^7.0.2",
     "vite": "^8.2.0",
+    "wawoff2": "^2.0.1",
     "wrangler": "^4.135.0"
   },
   "allowScripts": {
@@ -35,6 +36,7 @@
     "workerd@1.20260918.1": true
   },
   "dependencies": {
+    "@resvg/resvg-wasm": "^2.6.2",
     "hono": "^4.13.1"
   }
 }

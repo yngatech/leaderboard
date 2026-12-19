@@ -1,6 +1,8 @@
 import { cloudflare } from "@cloudflare/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { env } from "node:process";
 import { defineConfig } from "vite";
 
@@ -22,7 +24,15 @@ function isWorkersPreviewBuild(mode: string): boolean {
   return env.WORKERS_CI_BRANCH !== undefined && env.WORKERS_CI_BRANCH !== "main";
 }
 
-export default defineConfig(({ command, mode }) => ({
+// resvg reads raw font files, so unpack the card's WOFF2 subsets at build time.
+async function cardFont(name: string) {
+  const { decompress } = createRequire(import.meta.url)("wawoff2");
+  const font = readFileSync(new URL(`./worker/fonts/${name}.woff2`, import.meta.url));
+  // Copy each result before the next decode reuses the WASM buffer.
+  return Buffer.from(await decompress(font)).toString("base64");
+}
+
+export default defineConfig(async ({ command, mode }) => ({
   // The Worker runs inside the dev server in workerd, so every route — the
   // rendered pages included — is handled for real rather than proxied.
   plugins: [
@@ -30,6 +40,7 @@ export default defineConfig(({ command, mode }) => ({
     cloudflare(),
   ],
   define: {
+    __CARD_FONTS__: JSON.stringify([await cardFont("mono"), await cardFont("display")]),
     __BUILD_COMMIT_SHA__: JSON.stringify(buildCommitSha()),
     __DEV__: JSON.stringify(command === "serve"),
     __IS_PREVIEW_BUILD__: JSON.stringify(isWorkersPreviewBuild(mode)),

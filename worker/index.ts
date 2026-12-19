@@ -16,6 +16,7 @@ import { nextMilestone, PERSONAL_MILESTONES } from "../shared/milestones";
 import { achievementsForYear } from "../shared/achievements";
 import { achievementsPageHtml } from "./views/achievements";
 import { badgeSvg, type BadgeInput, type BadgeKind } from "./views/badge";
+import { cardPng } from "./card-png";
 import { absentCardSvg, cardSvg } from "./views/card";
 import { apiCatalog } from "./api-catalog";
 import { BOARD_SNAPSHOT_KEY, usableSnapshot, type BoardSnapshot } from "./board-snapshot";
@@ -1437,9 +1438,9 @@ function svg(body: string, init: ResponseInit = {}): Response {
  * The card for one account. `login` is a canonical PEOPLE entry, so the key set
  * stays enumerable; the year comes from `featuredYear`, not the calendar.
  */
-async function handleUserCard(login: string, env: Env, ctx: ExecutionContext): Promise<Response> {
+async function handleUserCard(login: string, format: string, env: Env, ctx: ExecutionContext): Promise<Response> {
   const year = Math.max(MIN_YEAR, featuredYear(todayIso()));
-  const cacheKey = new Request(`${HTML_CACHE_PREFIX}${year}/card/${login}`, { method: "GET" });
+  const cacheKey = new Request(`${HTML_CACHE_PREFIX}${year}/card/${login}.${format}`, { method: "GET" });
 
   const hit = await renderedPageHit(cacheKey);
   if (hit) return withBrowserHeaders(hit, "HIT");
@@ -1458,6 +1459,14 @@ async function handleUserCard(login: string, env: Env, ctx: ExecutionContext): P
   const board = (await boardResult.response.json()) as Board;
   const data = (await allResult.response.json()) as AllTime;
 
+  const fonts = format === "svg" ? CARD_FONTS : undefined;
+  async function respond(body: string, init: ResponseInit) {
+    if (format === "svg") return svg(body, init);
+    return new Response(await cardPng(body), {
+      headers: { ...init.headers, "Content-Type": "image/png" },
+    });
+  }
+
   const avatar = await avatarDataUri(login, ctx);
   const career = data.users.find((other) => other.login === login);
   const user = board.find((other) => other.login === login);
@@ -1466,11 +1475,11 @@ async function handleUserCard(login: string, env: Env, ctx: ExecutionContext): P
   // should not outlive the outage.
   if (!user || !career) {
     return withBrowserHeaders(
-      svg(
+      await respond(
         absentCardSvg({
           user: { login, name: career?.name ?? null, avatar },
           site: SITE,
-          fonts: CARD_FONTS,
+          fonts,
         }),
         { headers: { "Cache-Control": `public, max-age=${BROWSER_TTL_SECONDS}` } },
       ),
@@ -1495,10 +1504,10 @@ async function handleUserCard(login: string, env: Env, ctx: ExecutionContext): P
     goals: { nextMilestone: nextMilestone(total, PERSONAL_MILESTONES) },
     generatedAt,
     site: SITE,
-    fonts: CARD_FONTS,
+    fonts,
   });
 
-  const fresh = svg(body, {
+  const fresh = await respond(body, {
     headers: {
       "Cache-Control": `public, max-age=${LIVE_TTL_SECONDS}`,
       Link: pageLinks(`/api/users/${login}`),
@@ -2145,10 +2154,10 @@ async function routeImage(
     }
   }
 
-  const cardMatch = /^\/u\/([A-Za-z0-9][A-Za-z0-9-]*)\.svg$/.exec(url.pathname);
+  const cardMatch = /^\/u\/([A-Za-z0-9][A-Za-z0-9-]*)\.(svg|png)$/.exec(url.pathname);
   if (!cardMatch) return null;
   if (!readOnly) return text("Use GET for cards.\n", { status: 405 });
-  const requested = cardMatch[1];
+  const [, requested, format] = cardMatch;
   const canonical = rosterLogin(requested);
   // Off the roster is a 404. The set of cards that exist is the roster,
   // which is the whole abuse story — see the README.
@@ -2158,11 +2167,11 @@ async function routeImage(
       headers: { "Cache-Control": "no-store" },
     });
   }
-  if (url.pathname !== `/u/${canonical}.svg`) {
-    return Response.redirect(`${url.origin}/u/${canonical}.svg`, 308);
+  if (url.pathname !== `/u/${canonical}.${format}`) {
+    return Response.redirect(`${url.origin}/u/${canonical}.${format}`, 308);
   }
   try {
-    return await handleUserCard(canonical, env, ctx);
+    return await handleUserCard(canonical, format, env, ctx);
   } catch (error) {
     console.error("card failed", {
       login: canonical,

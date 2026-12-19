@@ -264,6 +264,12 @@ test("user page reads from both feeds and links its year strip", () => {
     generatedAt: GENERATED,
   });
 
+  const head = page.split("</head>")[0];
+  assert.ok(head.includes('property="og:title" content="@alice"'));
+  assert.ok(head.includes('property="og:url" content="https://leaderboard.ynga.tech/u/alice"'));
+  assert.ok(head.includes('property="og:image" content="https://leaderboard.ynga.tech/u/alice.png"'));
+  assert.doesNotMatch(head, /property="og:description"/);
+
   // Rankings and best-year values are derived from the two feeds.
   assert.ok(page.includes("1st on the all-time board"));
   assert.ok(page.includes("1st on the 2026 board"));
@@ -302,7 +308,13 @@ test("user page's year strip opens on that account's first active year", () => {
   assert.match(bob, /<a\s+href="\/2025"/);
   // An account with nothing at all still gets the board's whole range.
   const quiet = { ...data.users[1], login: "quiet", byYear: {}, total: 0 };
-  const page = userPageHtml({ ...options, user: quiet, allUsers: [...data.users, quiet] });
+  const page = userPageHtml({
+    ...options,
+    user: quiet,
+    allUsers: [...data.users, quiet],
+    day: "2026-08-09",
+  });
+  assert.ok(page.includes('property="og:url" content="https://leaderboard.ynga.tech/u/quiet?day=2026-08-09"'));
   assert.match(page, /<a\s+href="\/2024"/);
 });
 
