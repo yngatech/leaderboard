@@ -18,7 +18,7 @@
     "delete:preview": "wrangler preview delete --worker-name leaderboard"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "^1.56.0",
+    "@cloudflare/vite-plugin": "^2.0.0",
     "@cloudflare/workers-types": "^5.20260722.1",
     "@playwright/test": "^1.62.1",
     "@tailwindcss/vite": "^4.3.3",
