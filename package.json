@@ -23,7 +23,7 @@
     "@playwright/test": "^1.62.1",
     "@tailwindcss/vite": "^4.3.3",
     "@types/node": "^26.0.0",
-    "miniflare": "5.20260918.0-alpha",
+    "miniflare": "5.20261217.1",
     "oxlint": "^1.80.0",
     "tailwindcss": "^4.3.3",
     "typescript": "^7.0.2",
